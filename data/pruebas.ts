@@ -51,7 +51,7 @@ export const GOMAS = [
 
 export const testById = Object.fromEntries(TESTS.map((t) => [t.id, t])) as Record<string, Test>;
 
-// Un elemento { t } es una prueba que se apunta; un texto es un ejercicio sin resultado.
+// Solo las pruebas que se apuntan. Un texto suelto saldría como ejercicio sin resultado.
 export type Block = { title: string; format: string; items: ({ t: string } | string)[] };
 
 const FUERZA = '3 series';
@@ -59,27 +59,27 @@ const RES = '3 rondas de 1 min de trabajo y 1 min de descanso: suave, moderada y
 
 export const DAYS: Block[][] = [
   [
-    { title: 'Potencia', format: '2 rondas', items: [{ t: 'chest-pass' }, 'Box jump x8'] },
-    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'press-2db' }, { t: 'sentadilla' }, 'Pl codos 40"'] },
-    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'remo-anillas' }, { t: 'sldl' }, 'Dead bug x18'] },
+    { title: 'Potencia', format: '2 rondas', items: [{ t: 'chest-pass' }] },
+    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'press-2db' }, { t: 'sentadilla' }] },
+    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'remo-anillas' }, { t: 'sldl' }] },
     { title: 'Resistencia', format: RES, items: [{ t: 'airbike' }] },
   ],
   [
     { title: 'Potencia', format: '2 rondas', items: [{ t: 'oh-throw' }, { t: 'squat-box-jump' }] },
-    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'chin-ups' }, { t: 'sentadilla-1p' }, 'Bear hold 40"'] },
-    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'landmine' }, { t: 'hip-thrust' }, 'HK Press pallof iso goma 20" x2'] },
+    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'chin-ups' }, { t: 'sentadilla-1p' }] },
+    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'landmine' }, { t: 'hip-thrust' }] },
     { title: 'Resistencia', format: RES, items: [{ t: 'skierg' }] },
   ],
   [
-    { title: 'Potencia', format: '2 rondas', items: [{ t: 'snatch' }, 'Lateral bound x12'] },
-    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'tgu' }, { t: 'peso-muerto' }, 'Body saw 40"'] },
-    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'flexiones' }, { t: 'split-squat' }, 'Pl lateral 20" x2'] },
+    { title: 'Potencia', format: '2 rondas', items: [{ t: 'snatch' }] },
+    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'tgu' }, { t: 'peso-muerto' }] },
+    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'flexiones' }, { t: 'split-squat' }] },
     { title: 'Resistencia', format: RES, items: [{ t: 'rowerg' }] },
   ],
   [
-    { title: 'Potencia', format: '2 rondas', items: [{ t: 'cmj' }, 'HK Lanzamiento lat MB x6+6'] },
-    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'press-barra' }, { t: 'swing' }, 'Hollow 35"'] },
-    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'remo-1db' }, { t: 'zercher' }, 'Shoulder taps 40"'] },
+    { title: 'Potencia', format: '2 rondas', items: [{ t: 'cmj' }] },
+    { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'press-barra' }, { t: 'swing' }] },
+    { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'remo-1db' }, { t: 'zercher' }] },
     { title: 'Resistencia', format: RES, items: [{ t: 'bikerg' }] },
   ],
 ];
