@@ -1,6 +1,6 @@
 import { allResults, allUsers, AppError, body, getConfig, handler, histIndex, json, requireTrainer, setConfig } from '@/lib/core';
-import { hasValue } from '@/lib/resultado';
-import { TESTS } from '@/data/pruebas';
+import { hasValue, testsOf } from '@/lib/resultado';
+import { DAYS, TESTS } from '@/data/pruebas';
 import { storageConfigured } from '@/lib/store';
 
 export const GET = handler(async (req) => {
@@ -13,7 +13,8 @@ export const GET = handler(async (req) => {
     storage: storageConfigured() || !process.env.VERCEL,
     history: { people: h.names.length, editions: h.editions.map((e) => e.name), at: h.at },
     people: users
-      .map((u) => ({ id: u.id, name: u.name, done: TESTS.filter((t) => hasValue(res[u.id]?.[t.id])).map((t) => t.id) }))
+      .map((u) => ({ id: u.id, name: u.name, done: TESTS.filter((t) => hasValue(res[u.id]?.[t.id])).map((t) => t.id),
+        days: DAYS.map((_, d) => testsOf(d, res[u.id] || {}).filter((t) => hasValue(res[u.id]?.[t])).length) }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es')),
   });
 });

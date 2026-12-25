@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { DAYS, testById, TESTS } from '@/data/pruebas';
+import { DAYS, isMachine, testById, TESTS } from '@/data/pruebas';
 import { LISTS, Profile } from '@/lib/historial';
 import { num } from '@/lib/resultado';
 import { api } from './http';
 
 const GROUPS = ['Potencia', 'Fuerza', 'Resistencia'];
 const groupOf = (id: string) => {
+  if (isMachine(id)) return 2;
   for (const b of DAYS.flat()) if (b.items.some((i) => typeof i !== 'string' && i.t === id)) return GROUPS.findIndex((g) => b.title.startsWith(g));
   return 1;
 };

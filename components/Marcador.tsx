@@ -1,20 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Block, DAYS, dayTests, GOMAS, Test, testById, TESTS } from '@/data/pruebas';
-import { clean, hasValue, num, Result } from '@/lib/resultado';
+import { Block, DAYS, daySize, GOMAS, MACHINES, Test, testById, TESTS } from '@/data/pruebas';
+import { clean, hasValue, machineDays, num, Result, testsOf } from '@/lib/resultado';
 import { api, local } from './http';
 
 // Lo que hay escrito en pantalla (texto), antes de convertirlo en números
-type Draft = { v: string; r: string; l: string; j: string[]; x: string; m: string; g: string; n: string };
+type Draft = { v: string; r: string; l: string; j: string[]; x: string; m: string; g: string; n: string; d?: number };
 const str = (x?: number | null) => (x === undefined || x === null ? '' : num(x));
-const toDraft = (r?: Result): Draft => ({ v: str(r?.v), r: str(r?.r), l: str(r?.l), j: [0, 1, 2].map((i) => str(r?.j?.[i])), x: str(r?.x), m: r?.m || '', g: r?.g || '', n: r?.n || '' });
+const toDraft = (r?: Result): Draft => ({ v: str(r?.v), r: str(r?.r), l: str(r?.l), j: [0, 1, 2].map((i) => str(r?.j?.[i])), x: str(r?.x), m: r?.m || '', g: r?.g || '', n: r?.n || '', d: r?.d });
 const parse = (s: string) => {
   const c = s.trim().replace(',', '.');
   if (!c) return undefined;
   return /^\d+(\.\d*)?$|^\.\d+$/.test(c) ? parseFloat(c) : NaN;
 };
-const raw = (d: Draft) => ({ v: parse(d.v), r: parse(d.r), l: parse(d.l), j: d.j.map(parse), x: parse(d.x), m: d.m, g: d.g, n: d.n });
+const raw = (d: Draft) => ({ v: parse(d.v), r: parse(d.r), l: parse(d.l), j: d.j.map(parse), x: parse(d.x), m: d.m, g: d.g, n: d.n, d: d.d });
 const result = (t: Test, d: Draft): { ok: boolean; r: Result | null } => {
   try { return { ok: true, r: clean(t, raw(d)) }; } catch { return { ok: false, r: null }; }
 };
@@ -98,13 +98,25 @@ export default function Marcador({ url, headers, data, readOnly, cacheKey, onAut
   };
 
   const isDone = (id: string) => { const x = result(testById[id], drafts[id]); return x.ok && hasValue(x.r); };
-  const counts = DAYS.map((_, d) => dayTests(d).filter(isDone).length);
+  // Lo escrito, aunque el número aún no sea válido, para saber qué máquina va en cada día
+  const typed = Object.fromEntries(MACHINES.map(({ id }) => { const x = drafts[id]; return [id, { v: x.v.trim() ? 0 : undefined, n: x.n.trim() || undefined, d: x.d } as Result]; }));
+  const at = machineDays(typed);
+  const counts = DAYS.map((_, d) => testsOf(d, typed).filter(isDone).length);
   const total = counts.reduce((a, b) => a + b, 0);
+
+  // Elige la máquina del día. Si ya había una con marca, la marca pasa a la nueva: se había elegido mal.
+  const pick = (id: string) => {
+    const old = MACHINES.find((m) => at[m.id] === day)?.id;
+    if (old === id) { if (!typed[id].v && typed[id].v !== 0 && !typed[id].n) change(id, { d: undefined }); return; }
+    const from = old ? ref.current[old] : null;
+    if (old) change(old, { v: '', n: '', d: undefined });
+    change(id, { v: from?.v || '', n: from?.n || '', d: day });
+  };
 
   const [day, setDay] = useState(() => {
     const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', timeZone: 'Europe/Madrid' });
     const i = edition.days.findIndex((d) => d.toLowerCase() === today);
-    return i >= 0 ? i : Math.max(0, counts.findIndex((c, d) => c < dayTests(d).length));
+    return i >= 0 ? i : Math.max(0, counts.findIndex((c, d) => c < daySize(d)));
   });
 
   return (
@@ -118,7 +130,7 @@ export default function Marcador({ url, headers, data, readOnly, cacheKey, onAut
       </div>
       <div className="track" role="tablist" aria-label="Días">
         {DAYS.map((_, d) => {
-          const n = dayTests(d).length;
+          const n = daySize(d);
           return (
             <button key={d} role="tab" aria-selected={d === day} className="lane" onClick={() => setDay(d)}>
               <span className="fill" style={{ position: 'absolute', width: `${(counts[d] / n) * 100}%` }} />
@@ -146,6 +158,8 @@ export default function Marcador({ url, headers, data, readOnly, cacheKey, onAut
           {b.items.map((it) => typeof it === 'string'
             ? <p className="rest" key={it}>{it}</p>
             : <Row key={it.t} t={testById[it.t]} d={drafts[it.t]} off={!!readOnly} change={(p) => change(it.t, p)} />)}
+          {b.machine && <Machines day={day} days={edition.days} at={at} typed={typed} off={!!readOnly} pick={pick} />}
+          {b.machine && MACHINES.filter((m) => at[m.id] === day).map((m) => <Row key={m.id} t={testById[m.id]} d={drafts[m.id]} off={!!readOnly} change={(p) => change(m.id, { d: day, ...p })} />)}
         </section>
       ))}
       {total === TESTS.length && (
@@ -155,6 +169,26 @@ export default function Marcador({ url, headers, data, readOnly, cacheKey, onAut
         </div>
       )}
     </>
+  );
+}
+
+function Machines({ day, days, at, typed, off, pick }: { day: number; days: string[]; at: Record<string, number>; typed: Record<string, Result>; off: boolean; pick: (id: string) => void }) {
+  const mine = MACHINES.find((m) => at[m.id] === day)?.id;
+  return (
+    <div className="machines">
+      <p className="ask" id="maq">{off ? 'Máquina del día' : mine ? 'Tu máquina de este día' : '¿Qué máquina has hecho este día?'}</p>
+      <div className="grid" role="group" aria-labelledby="maq">
+        {MACHINES.map((m) => {
+          const used = at[m.id] !== undefined && at[m.id] !== day && (typed[m.id].v !== undefined || typed[m.id].n !== undefined);
+          return (
+            <button key={m.id} className="opt" aria-pressed={mine === m.id} disabled={off || used} onClick={() => pick(m.id)}>
+              {m.label}{used && <small>Hecha el {days[at[m.id]].toLowerCase()}</small>}
+            </button>
+          );
+        })}
+      </div>
+      {!mine && !off && <p className="muted">Elige la que estaba libre. Cada día toca una distinta.</p>}
+    </div>
   );
 }
 

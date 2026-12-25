@@ -52,37 +52,49 @@ export const GOMAS = [
 export const testById = Object.fromEntries(TESTS.map((t) => [t.id, t])) as Record<string, Test>;
 
 // Solo las pruebas que se apuntan. Un texto suelto saldría como ejercicio sin resultado.
-export type Block = { title: string; format: string; items: ({ t: string } | string)[] };
+export type Block = { title: string; format: string; items: ({ t: string } | string)[]; machine?: boolean };
 
 const FUERZA = '3 series';
 const RES = '3 rondas de 1 min de trabajo y 1 min de descanso: suave, moderada y prueba';
+
+// En Resistencia cada persona elige la máquina que esté libre, una distinta cada día.
+// El orden solo se usa para marcas guardadas sin día.
+export const MACHINES = [
+  { id: 'airbike', label: 'Air Bike' },
+  { id: 'skierg', label: 'SkiErg' },
+  { id: 'rowerg', label: 'RowErg' },
+  { id: 'bikerg', label: 'BikeErg' },
+];
+export const isMachine = (id: string) => MACHINES.some((m) => m.id === id);
 
 export const DAYS: Block[][] = [
   [
     { title: 'Potencia', format: '2 rondas', items: [{ t: 'chest-pass' }] },
     { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'press-2db' }, { t: 'sentadilla' }] },
     { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'remo-anillas' }, { t: 'sldl' }] },
-    { title: 'Resistencia', format: RES, items: [{ t: 'airbike' }] },
+    { title: 'Resistencia', format: RES, items: [], machine: true },
   ],
   [
     { title: 'Potencia', format: '2 rondas', items: [{ t: 'oh-throw' }, { t: 'squat-box-jump' }] },
     { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'chin-ups' }, { t: 'sentadilla-1p' }] },
     { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'landmine' }, { t: 'hip-thrust' }] },
-    { title: 'Resistencia', format: RES, items: [{ t: 'skierg' }] },
+    { title: 'Resistencia', format: RES, items: [], machine: true },
   ],
   [
     { title: 'Potencia', format: '2 rondas', items: [{ t: 'snatch' }] },
     { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'tgu' }, { t: 'peso-muerto' }] },
     { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'flexiones' }, { t: 'split-squat' }] },
-    { title: 'Resistencia', format: RES, items: [{ t: 'rowerg' }] },
+    { title: 'Resistencia', format: RES, items: [], machine: true },
   ],
   [
     { title: 'Potencia', format: '2 rondas', items: [{ t: 'cmj' }] },
     { title: 'Fuerza 1', format: FUERZA, items: [{ t: 'press-barra' }, { t: 'swing' }] },
     { title: 'Fuerza 2', format: FUERZA, items: [{ t: 'remo-1db' }, { t: 'zercher' }] },
-    { title: 'Resistencia', format: RES, items: [{ t: 'bikerg' }] },
+    { title: 'Resistencia', format: RES, items: [], machine: true },
   ],
 ];
 
-export const dayTests = (d: number) =>
+// Pruebas fijas de cada día. Falta la máquina, que elige cada persona.
+export const fixedTests = (d: number) =>
   DAYS[d].flatMap((b) => b.items.filter((i): i is { t: string } => typeof i !== 'string').map((i) => i.t));
+export const daySize = (d: number) => fixedTests(d).length + (DAYS[d].some((b) => b.machine) ? 1 : 0);

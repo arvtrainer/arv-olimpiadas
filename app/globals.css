@@ -88,6 +88,13 @@ details.how ol { margin: 6px 0 0; padding-left: 22px; } details.how li { margin-
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .opt { min-height: 44px; padding: 0 15px; border-radius: 8px; border: 1.5px solid var(--edge); background: transparent; font-weight: 600; font-size: 15px; }
 .opt[aria-pressed='true'] { background: #fff; color: var(--brand); border-color: #fff; }
+.machines { padding: 16px 0 4px; }
+.machines .ask { font-weight: 700; font-size: 17px; }
+.machines .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 10px; }
+.machines .opt { min-height: 58px; font-size: 16px; line-height: 1.25; }
+.machines .opt small { display: block; font-size: 13px; font-weight: 500; }
+.machines .opt:disabled { cursor: default; border-style: dashed; border-color: var(--line); color: var(--muted); }
+.machines .opt[aria-pressed='true']:disabled { color: var(--brand); border: 1.5px solid #fff; }
 .note { width: 100%; min-height: 46px; border-radius: 8px; border: 1.5px solid var(--edge); background: var(--deep); padding: 8px 12px; font-size: 16px; }
 .done { margin-top: 32px; padding: 22px 18px; background: #fff; color: var(--brand); border-radius: 10px; }
 .done h2 { font-size: 30px; margin-bottom: 6px; } .done p { color: #33486f; }

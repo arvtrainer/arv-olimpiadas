@@ -14,6 +14,8 @@ App para que cada cliente apunte sus marcas en la semana de Olimpiadas desde el 
 
 Las pruebas y los ejercicios de cada día están en `data/pruebas.ts`. No cambies el `id` de una prueba que ya tenga marcas.
 
+En Resistencia no hay máquina fija: cada persona elige una de las cuatro cada día (`MACHINES`) y las que ya tienen marca quedan bloqueadas. El día se guarda con la marca.
+
 ## Historial
 
 En `/entrenador` → **Marcas de ediciones anteriores** se sube el Excel de las Olimpiadas (todas las hojas que empiezan por "Resultados"). Volver a subirlo sustituye el historial. Nunca se guardan marcas de clientes en este repositorio.

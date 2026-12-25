@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 import { allResults, allUsers, AppError, getConfig, handler, requireTrainer } from '@/lib/core';
-import { dayTests, DAYS, TESTS } from '@/data/pruebas';
-import { display, hasValue } from '@/lib/resultado';
+import { DAYS, TESTS } from '@/data/pruebas';
+import { display, hasValue, testsOf } from '@/lib/resultado';
 
 export const runtime = 'nodejs';
 
@@ -22,7 +22,7 @@ export const GET = handler(async (req) => {
   const ed = want ? [c.current, ...c.past].find((e) => e.id === want) : c.current;
   if (!ed) throw new AppError('Esa edición no existe.', 404);
   const [users, res] = await Promise.all([allUsers(), allResults(ed.id)]);
-  const people = users.filter((u) => res[u.id]).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  const people = users.filter((u) => Object.values(res[u.id] || {}).some((r) => hasValue(r) || r.n)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
   const wb = new ExcelJS.Workbook();
 
@@ -54,10 +54,10 @@ export const GET = handler(async (req) => {
   ];
   for (const u of people)
     DAYS.forEach((_, d) =>
-      dayTests(d).forEach((id) => {
+      testsOf(d, res[u.id]).forEach((id) => {
         const t = TESTS.find((x) => x.id === id)!;
         const r = res[u.id][id];
-        if (!r) return;
+        if (!r || (!hasValue(r) && !r.n)) return;
         wd.addRow([u.name, ed.days[d], t.n, t.name, r.v ?? null, r.r ?? null, r.l ?? null, t.unit,
           t.variants?.find((v) => v.id === r.m)?.label ?? null, r.x ?? null, r.n ?? null]);
       })

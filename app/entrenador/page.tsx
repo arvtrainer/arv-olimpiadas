@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import Marcador, { Loaded } from '@/components/Marcador';
 import Progreso from '@/components/Progreso';
 import { api } from '@/components/http';
-import { DAYS, dayTests, TESTS } from '@/data/pruebas';
+import { DAYS, daySize, TESTS } from '@/data/pruebas';
 
 const KEY = 'oli:pin';
 const sess = {
@@ -13,7 +13,7 @@ const sess = {
   set: (v: string | null) => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} },
 };
 type Ed = { id: string; name: string; open: boolean; days: string[] };
-type Panel = { current: Ed; past: Ed[]; storage: boolean; history: { people: number; editions: string[]; at: number }; people: { id: string; name: string; done: string[] }[] };
+type Panel = { current: Ed; past: Ed[]; storage: boolean; history: { people: number; editions: string[]; at: number }; people: { id: string; name: string; done: string[]; days: number[] }[] };
 
 export default function Trainer() {
   const [pin, setPin] = useState<string | null | undefined>(undefined);
@@ -115,7 +115,7 @@ function Main({ headers, open, out }: { headers: Record<string, string>; open: (
           {shown.map((p) => (
             <button key={p.id} className="person" onClick={() => open(p.id)}>
               <span className="nm">{p.name}</span>
-              <span className="mini" aria-hidden>{DAYS.map((_, i) => { const t = dayTests(i); const f = t.filter((x) => p.done.includes(x)).length / t.length; return <i key={i}><b className={f === 1 ? 'full' : ''} style={{ height: `${f * 100}%` }} /></i>; })}</span>
+              <span className="mini" aria-hidden>{DAYS.map((_, i) => { const f = p.days[i] / daySize(i); return <i key={i}><b className={f === 1 ? 'full' : ''} style={{ height: `${f * 100}%` }} /></i>; })}</span>
               <span className="ct">{p.done.length}/{TESTS.length}</span>
             </button>
           ))}
